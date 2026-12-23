@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ten in Ten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .btn {
+      background: #0ea5e9;
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: #0284c7;
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .badge {
+      background: #334155;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    .question-text {
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-bottom: 24px;
+      color: #f8fafc;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid #334155;
+      padding: 14px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: #38bdf8;
+      background: #1e293b;
+    }
+
+    .option-btn.correct {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .score-display {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #38bdf8;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+      <h1>Ten in Ten</h1>
+      <p>10 أسئلة سريعة، ولكل سؤال 10 ثوانٍ فقط! هل أنت مستعد للتحدي؟</p>
+      <button class="btn" onclick="startGame()">ابدأ اللعبة</button>
+    </div>
+
+    <!-- شاشة اللعب -->
+    <div id="game-screen" class="hidden">
+      <div class="top-bar">
+        <span class="badge" id="q-counter">سؤال 1 / 10</span>
+        <span class="badge" id="timer-text">10 ث</span>
+        <span class="badge" id="score-text">النقاط: 0</span>
+      </div>
+
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timer-bar"></div>
+      </div>
+
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="end-screen" class="hidden">
+      <h1>انتهت اللعبة!</h1>
+      <div class="score-display" id="final-score">0 / 10</div>
+      <p id="final-message"></p>
+      <button class="btn" onclick="startGame()">العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "ما هي عاصمة المملكة العربية السعودية؟", options: ["جدة", "الرياض", "الدمام", "مكة المكرمة"], answer: 1 },
+      { q: "كم عدد لاعبي فريق كرة القدم في الملعب؟", options: ["9", "10", "11", "12"], answer: 2 },
+      { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", options: ["المريخ", "الزهرة", "المشتري", "عطارد"], answer: 0 },
+      { q: "كم يساوي 8 × 7؟", options: ["54", "56", "64", "48"], answer: 1 },
+      { q: "ما هي أكبر قارة في العالم من حيث المساحة؟", options: ["أفريقيا", "أوروبا", "آسيا", "أمريكا الجنوبية"], answer: 2 },
+      { q: "أي لغة تُستخدم لتصميم شكل وتنسيق صفحات الويب؟", options: ["HTML", "CSS", "Python", "SQL"], answer: 1 },
+      { q: "كم عدد أيام السنة الكبيسة؟", options: ["364", "365", "366", "367"], answer: 2 },
+      { q: "ما هو الغاز الذي نتنفسه ونحتاجه للبقاء على قيد الحياة؟", options: ["النيتروجين", "الهيدروجين", "ثاني أكسيد الكربون", "الأكسجين"], answer: 3 },
+      { q: "كم عدد ألوان قوس قزح؟", options: ["5", "6", "7", "8"], answer: 2 },
+      { q: "ما هو أسرع حيوان بري في العالم؟", options: ["الأسد", "الفهد", "النمر", "الغزال"], answer: 1 }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let timeLeft = 10;
+    let timerInterval = null;
+    let isLocked = false;
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const qCounter = document.getElementById("q-counter");
+    const timerText = document.getElementById("timer-text");
+    const timerBar = document.getElementById("timer-bar");
+    const scoreText = document.getElementById("score-text");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const finalScore = document.getElementById("final-score");
+    const finalMessage = document.getElementById("final-message");
+
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      scoreText.textContent = "النقاط: 0";
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      isLocked = false;
+      timeLeft = 10;
+
+      const current = questions[currentIndex];
+      qCounter.textContent = `سؤال ${currentIndex + 1} / ${questions.length}`;
+      questionText.textContent = current.q;
+      optionsContainer.innerHTML = "";
+
+      current.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(index, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerUI();
+          clearInterval(timerInterval);
+          handleTimeout();
+        } else {
+          updateTimerUI();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      timerText.textContent = `${Math.ceil(timeLeft)} ث`;
+      const percent = (timeLeft / 10) * 100;
+      timerBar.style.width = `${percent}%`;
+
+      if (timeLeft > 5) {
+        timerBar.style.backgroundColor = "#22c55e";
+      } else if (timeLeft > 2.5) {
+        timerBar.style.backgroundColor = "#eab308";
+      } else {
+        timerBar.style.backgroundColor = "#ef4444";
+      }
+    }
+
+    function selectAnswer(selectedIndex, clickedBtn) {
+      if (isLocked) return;
+      isLocked = true;
+      clearInterval(timerInterval);
+
+      const correctIndex = questions[currentIndex].answer;
+      const buttons = optionsContainer.querySelectorAll(".option-btn");
+
+      if (selectedIndex === correctIndex) {
+        clickedBtn.classList.add("correct");
+        score++;
+        scoreText.textContent = `النقاط: ${score}`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        buttons[correctIndex].classList.add("correct");
+      }
+
+      setTimeout(nextQuestion, 1000);
+    }
+
+    function handleTimeout() {
+      if (isLocked) return;
+      isLocked = true;
+      const correctIndex = questions[currentIndex].answer;
+      const buttons = optionsContainer.querySelectorAll(".option-btn");
+      buttons[correctIndex].classList.add("correct");
+      setTimeout(nextQuestion, 1000);
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        loadQuestion();
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+      finalScore.textContent = `${score} / ${questions.length}`;
+
+      if (score >= 9) {
+        finalMessage.textContent = "أسطورة! أداء خرافي وسرعة بديهة عالية.";
+      } else if (score >= 6) {
+        finalMessage.textContent = "ممتاز! نتيجة قوية، باقي لك شوي وتجيب العلامة الكاملة.";
+      } else {
+        finalMessage.textContent = "محاولة حلوة! جرب مرة ثانية وكسر رقمك.";
+      }
+    }
+  </script>
+</body>
+</html>
